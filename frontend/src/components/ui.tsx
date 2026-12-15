@@ -168,7 +168,7 @@ export function EmptyState({
 
 export function Tag({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <span className={clsx("rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-muted", className)}>
+    <span className={clsx("whitespace-nowrap rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-muted", className)}>
       {children}
     </span>
   );

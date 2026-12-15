@@ -8,6 +8,8 @@ import {
   Globe,
   LayoutDashboard,
   LogOut,
+  Menu,
+  X,
   Network,
   Radar,
   ScanSearch,
@@ -17,7 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Spinner, Tag } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
@@ -57,10 +59,58 @@ export const NAV: { section: string; items: NavItem[] }[] = [
   },
 ];
 
+function NavList({ pathname, className, onNavigate }: { pathname: string; className?: string; onNavigate?: () => void }) {
+  return (
+    <nav className={clsx("space-y-5", className)} aria-label="Main">
+        {NAV.map((group) => (
+          <div key={group.section}>
+            <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted">
+              {group.section}
+            </p>
+            {group.items.map((item) => {
+              const active = pathname === item.href || pathname.startsWith(item.href + "/");
+              const Icon = item.icon;
+              const body = (
+                <>
+                  <Icon className="h-4 w-4" aria-hidden />
+                  <span className="flex-1">{item.label}</span>
+                  {item.planned && <Tag>planned</Tag>}
+                </>
+              );
+              return item.planned ? (
+                <div
+                  key={item.href}
+                  className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted/70"
+                  aria-disabled
+                  title="Not implemented yet"
+                >
+                  {body}
+                </div>
+              ) : (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={clsx(
+                    "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition",
+                    active ? "bg-accent/10 text-accent" : "text-fg/80 hover:bg-surface-2",
+                  )}
+                >
+                  {body}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+    </nav>
+  );
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -81,48 +131,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <ShieldCheck className="h-6 w-6 text-accent" aria-hidden />
           <span className="text-lg font-semibold tracking-tight">NetGuard</span>
         </div>
-        <nav className="flex-1 space-y-5 overflow-y-auto px-2 py-2" aria-label="Main">
-          {NAV.map((group) => (
-            <div key={group.section}>
-              <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted">
-                {group.section}
-              </p>
-              {group.items.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(item.href + "/");
-                const Icon = item.icon;
-                const body = (
-                  <>
-                    <Icon className="h-4 w-4" aria-hidden />
-                    <span className="flex-1">{item.label}</span>
-                    {item.planned && <Tag>planned</Tag>}
-                  </>
-                );
-                return item.planned ? (
-                  <div
-                    key={item.href}
-                    className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted/70"
-                    aria-disabled
-                    title="Not implemented yet"
-                  >
-                    {body}
-                  </div>
-                ) : (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={clsx(
-                      "flex items-center gap-2 rounded-md px-2 py-1.5 text-sm transition",
-                      active ? "bg-accent/10 text-accent" : "text-fg/80 hover:bg-surface-2",
-                    )}
-                  >
-                    {body}
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
-        </nav>
+        <NavList pathname={pathname} className="flex-1 overflow-y-auto px-2 py-2" />
         <div className="border-t border-border p-3">
           <p className="truncate text-sm font-medium">{user.name || user.email}</p>
           <p className="truncate text-xs text-muted">
@@ -136,9 +145,41 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-4 py-6 md:px-8">
-        <div className="mx-auto max-w-6xl">{children}</div>
-      </main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-border bg-surface md:hidden">
+          <div className="flex items-center gap-2 px-4 py-2.5">
+            <ShieldCheck className="h-5 w-5 text-accent" aria-hidden />
+            <span className="flex-1 font-semibold tracking-tight">NetGuard</span>
+            <ThemeToggle />
+            <button
+              className="btn"
+              onClick={() => setMenuOpen((o) => !o)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+            >
+              {menuOpen ? <X className="h-4 w-4" aria-hidden /> : <Menu className="h-4 w-4" aria-hidden />}
+            </button>
+          </div>
+          {menuOpen && (
+            <div id="mobile-nav" className="max-h-[70vh] overflow-y-auto border-t border-border px-2 py-3">
+              <NavList pathname={pathname} onNavigate={() => setMenuOpen(false)} />
+              <div className="mt-4 border-t border-border px-2 pt-3">
+                <p className="truncate text-sm font-medium">{user.name || user.email}</p>
+                <p className="mb-2 truncate text-xs text-muted">
+                  {user.email} · {user.role}
+                </p>
+                <button className="btn w-full" onClick={logout}>
+                  <LogOut className="h-4 w-4" aria-hidden /> Sign out
+                </button>
+              </div>
+            </div>
+          )}
+        </header>
+        <main className="min-w-0 flex-1 px-4 py-6 md:px-8">
+          <div className="mx-auto max-w-6xl">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

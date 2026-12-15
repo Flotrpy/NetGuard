@@ -28,5 +28,8 @@ export function ThemeToggle() {
   );
 }
 
-/** Runs before hydration to avoid a flash of the wrong theme. Dark is the default. */
-export const themeInitScript = `try{var t=localStorage.getItem('ng-theme');if(t!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}`;
+/**
+ * Runs before hydration to avoid a flash of the wrong theme. A saved choice wins; otherwise the
+ * system preference decides, and dark is the fallback when neither is available.
+ */
+export const themeInitScript = `try{var t=localStorage.getItem('ng-theme');var d=t?t==='dark':!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);if(d){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}`;
