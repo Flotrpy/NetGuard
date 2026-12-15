@@ -31,6 +31,7 @@ from netguard.core.middleware import (
 )
 from netguard.db import init_db
 from netguard.logging import configure_logging, get_logger
+from netguard.migrations import upgrade_database
 
 log = get_logger("main")
 
@@ -41,6 +42,7 @@ def create_app() -> FastAPI:
     settings.resolved_secret_key()  # fail fast on a missing/weak production secret
     settings.ensure_dirs()
     init_db(settings)
+    upgrade_database(settings)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):

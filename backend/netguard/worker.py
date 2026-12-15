@@ -11,6 +11,7 @@ from collections.abc import Callable
 from netguard.config import get_settings
 from netguard.db import get_session_factory, init_db
 from netguard.logging import configure_logging, get_logger
+from netguard.migrations import upgrade_database
 from netguard.models import Job
 from netguard.services import jobs
 from netguard.services.scans import execute_scan
@@ -105,6 +106,7 @@ def main() -> None:
     settings.resolved_secret_key()
     settings.ensure_dirs()
     init_db(settings)
+    upgrade_database(settings)
     stop = threading.Event()
     signal.signal(signal.SIGINT, lambda *_: stop.set())
     signal.signal(signal.SIGTERM, lambda *_: stop.set())
