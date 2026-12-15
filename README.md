@@ -74,7 +74,9 @@ pip install -e ".[ai,dev]"
 uvicorn netguard.main:create_app --factory --reload
 ```
 
-The API listens on `http://localhost:8000`. In development it auto-generates a secret key
+The API listens on `http://localhost:8000`. On start-up it applies the database migrations
+(`alembic upgrade head`), so a fresh install gets its tables; set `NETGUARD_AUTO_MIGRATE=false` to
+manage them yourself. In development it auto-generates a secret key
 (`backend/data/.dev_secret_key`) and runs an embedded background worker, so no extra setup is needed
 to process scans.
 
@@ -110,6 +112,20 @@ netguard-cli scan ./path/to/repo --policy policy.json --strict
 
 See `ci/github-actions.yml` and `ci/gitlab-ci.yml` for ready-to-use pipeline templates, and
 `ci/example-policy/policy.json` for a sample gate policy.
+
+## Running with Docker
+
+```bash
+cp .env.example .env        # set NETGUARD_SECRET_KEY (32+ characters)
+docker compose up --build
+```
+
+The UI is at `http://localhost:3000` and proxies `/api/*` to the API container. State (SQLite
+database, uploads, reports) lives in the `netguard-data` volume. The first account you register
+becomes the administrator; set `NETGUARD_ALLOW_REGISTRATION=false` in `.env` afterwards. Set
+`NETGUARD_COOKIE_SECURE=true` once the UI is served over HTTPS. The `/api/*` rewrite target is
+fixed when the UI image is built (`NETGUARD_API_URL` build argument), so rebuild `web` if the API
+moves.
 
 ## Deployment
 

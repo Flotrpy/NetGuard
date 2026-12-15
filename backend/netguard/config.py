@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     scan_memory_mb: int = 1024
     scan_isolation: str = "process"  # process (sandboxed child) | inline (tests/debugging)
     embedded_worker: bool | None = None  # None => enabled in development, off otherwise
+    auto_migrate: bool | None = None  # None => run Alembic migrations on start-up (not in tests)
     worker_poll_seconds: float = 1.0
 
     # Rate limiting (per client, per minute)
@@ -82,6 +83,12 @@ class Settings(BaseSettings):
         if self.embedded_worker is not None:
             return self.embedded_worker
         return self.env == "development"
+
+    @property
+    def run_auto_migrate(self) -> bool:
+        if self.auto_migrate is not None:
+            return self.auto_migrate
+        return self.env != "test"
 
     @property
     def cache_dir(self) -> Path:
