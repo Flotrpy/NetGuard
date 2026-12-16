@@ -8,14 +8,14 @@
   --surface-2: 241 245 249;
   --border: 226 232 240;
   --fg: 15 23 42;
-  --muted: 100 116 139;
-  --accent: 8 145 178;
-  --ok: 22 163 74;
-  --sev-critical: 220 38 38;
-  --sev-high: 234 88 12;
-  --sev-medium: 202 138 4;
-  --sev-low: 2 132 199;
-  --sev-info: 100 116 139;
+  --muted: 71 85 105;
+  --accent: 21 94 117;
+  --ok: 21 128 61;
+  --sev-critical: 185 28 28;
+  --sev-high: 180 60 8;
+  --sev-medium: 133 77 14;
+  --sev-low: 3 105 161;
+  --sev-info: 71 85 105;
 }
 
 .dark {
@@ -58,6 +58,12 @@ body {
   .btn-danger {
     @apply border-sev-critical/40 text-sev-critical hover:border-sev-critical;
   }
+  select.input {
+    @apply appearance-none bg-no-repeat pr-8;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-size: 1rem;
+  }
   .input {
     @apply w-full rounded-md border border-border bg-surface-2 px-3 py-1.5 text-sm text-fg placeholder:text-muted focus:border-accent focus:outline-none focus-visible:ring-1 focus-visible:ring-accent;
   }
@@ -70,4 +76,8 @@ body {
   .td {
     @apply px-3 py-2 align-top text-sm;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
